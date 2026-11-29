@@ -35,3 +35,35 @@ This application is designed to be deployed on Railway. To deploy:
 - Python/Flask for backend
 - SQLite for local development, PostgreSQL for production
 - HTML/CSS/JavaScript for frontend
+
+## Character ranking
+
+`characters.txt` uses Jun Da's **Modern Chinese (MO)** character-frequency list:
+https://lingua.mtsu.edu/Chinese-computing/statistics/char/list.php?Which=MO
+The publisher dates the data to 2004-03-30 (193,504,018 character occurrences).
+This is modern written Chinese frequency, not a conversational or HSK syllabus.
+Ranking imported on 2026-11-29, replacing the previous literary-heavy order.
+
+The existing 11,115 source characters, pronunciations, and definitions are retained.
+9,007 match the MO list and use its rank, raw frequency, and cumulative percentage.
+The other 2,108 follow rank 9,933 in their previous relative order, with frequency
+zero (not observed in this corpus) and cumulative percentage 100. Gaps in ranks
+are intentional: MO characters absent from the original file were not added.
+The footer's corpus size refers to the full MO corpus, not just retained entries.
+
+An existing database does not automatically reload the text file. For SQLite:
+
+```sh
+node scripts/apply-character-ranking.mjs instance/chinchar.db
+node scripts/apply-character-ranking.mjs instance/chinchar.db --apply
+```
+
+The first command previews; the second creates a SQLite backup under
+`instance/backups/`, updates only `character.rank` and `character.frequency`, and
+verifies the result. Character IDs, definitions, learning progress, and personal
+rank penalties are retained. For Railway PostgreSQL, `railway.json` runs
+`scripts/migrate_character_ranking.py` before deployment. That one-time migration
+requires `DATABASE_URL`, preserves the previous ranks in
+`character_ranking_backup_mo_v1`, and records completion in
+`character_ranking_migrations`. The backup, updates, verification, and completion
+marker commit in one transaction; later deployments skip the completed migration.
