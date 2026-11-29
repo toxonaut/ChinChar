@@ -452,7 +452,7 @@ def all_characters():
         (UserProgress.character_id == Character.id) &
         (UserProgress.user_id == current_user.id)
     ).order_by(Character.rank.asc(), Character.id.asc()).all()
-    data = [dict(number=index, hanzi=character.hanzi, pinyin=character.pinyin,
+    data = [dict(id=character.id, number=index, hanzi=character.hanzi, pinyin=character.pinyin,
                  meaning=character.meaning, rank=character.rank, familiarity=familiarity)
             for index, (character, familiarity) in enumerate(rows, 1)]
     return render_template('all_characters.html', characters=rows, character_data=data)
@@ -1319,7 +1319,10 @@ def text_learner_page():
 @login_required
 def test_unknown_chars_page():
     """Render the test unknown characters page"""
-    return render_template('test_unknown_chars.html')
+    from_overview = request.args.get('source') == 'overview'
+    return render_template('test_unknown_chars.html',
+                           return_url=url_for('all_characters' if from_overview else 'text_learner_page'),
+                           return_label='All Characters' if from_overview else 'Text Learner')
 
 @app.route('/api/grammar-analysis', methods=['POST'])
 @login_required

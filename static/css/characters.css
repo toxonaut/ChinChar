@@ -33,3 +33,5 @@
 .list-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0; color: #a0a8b3; }
 .list-pagination button { background: #21262d; border: 1px solid #484f58; color: #e6edf3; padding: 10px 15px; border-radius: 7px; cursor: pointer; font: inherit; }
 .list-pagination button:disabled { opacity: .4; cursor: default; }
+.test-page-button { background: #238636; color: white; border: 1px solid #2ea043; border-radius: 7px; padding: 12px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+.test-page-button:disabled { background: #21262d; border-color: #30363d; color: #a0a8b3; cursor: default; }

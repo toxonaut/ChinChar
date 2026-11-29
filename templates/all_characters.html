@@ -36,6 +36,7 @@
                 <span class="unreviewed">● Not Reviewed</span>
             </div>
             <p id="result-count" role="status" aria-live="polite">{{ characters|length }} characters · numbered in learning order</p>
+            <button id="test-page-unknown" class="test-page-button" type="button" data-test-url="{{ url_for('test_unknown_chars_page', source='overview') }}" disabled>Test unknown chars on this page</button>
             <nav class="list-pagination" aria-label="Character list pages">
                 <button id="previous-page" type="button" disabled>← Previous</button>
                 <span id="page-label">Page 1</span>

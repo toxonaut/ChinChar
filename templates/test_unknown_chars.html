@@ -237,7 +237,7 @@
 
         <main>
             <div class="nav-links">
-                <a href="/text-learner" class="back-link">← Back to Text Learner</a>
+                <a href="{{ return_url }}" class="back-link">← Back to {{ return_label }}</a>
             </div>
 
             <div class="test-container">
@@ -253,7 +253,7 @@
                 <div id="test-summary" class="test-summary"></div>
 
                 <div class="test-actions">
-                    <a href="/text-learner" class="btn-back-test">Cancel</a>
+                    <a href="{{ return_url }}" class="btn-back-test">Cancel</a>
                     <button id="btn-save" class="btn-save-test" disabled>Save</button>
                 </div>
             </div>
@@ -282,8 +282,8 @@
                 html += `<div class="test-row" data-id="${c.id}">`;
                 const pinyin = (c.pinyin || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 html += `<span class="test-hanzi">${c.hanzi}<span class="test-popup"><div class="test-popup-pinyin">${pinyin}</div><div class="test-popup-meaning">${meaning}</div></span></span>`;
-                html += `<span class="test-check"><input type="checkbox" class="cb-know" data-id="${c.id}"></span>`;
-                html += `<span class="test-check unsure-check"><input type="checkbox" class="cb-unsure" data-id="${c.id}"></span>`;
+                html += `<span class="test-check"><input type="checkbox" class="cb-know" aria-label="Know ${c.hanzi}" data-id="${c.id}"></span>`;
+                html += `<span class="test-check unsure-check"><input type="checkbox" class="cb-unsure" aria-label="Unsure ${c.hanzi}" data-id="${c.id}"></span>`;
                 html += `</div>`;
             }
             testRows.innerHTML = html;
@@ -368,7 +368,7 @@
                         sessionStorage.setItem('textLearnerChunks', JSON.stringify(chunks));
                     }
                     sessionStorage.removeItem('testUnknownChars');
-                    window.location.href = '/text-learner';
+                    window.location.href = {{ return_url|tojson }};
                 } else {
                     const raw = await resp.text();
                     let msg = raw;
@@ -389,7 +389,7 @@
 
         // Popup positioning for character hover
         document.addEventListener('mouseenter', (e) => {
-            const hanzi = e.target.closest('.test-hanzi');
+            const hanzi = e.target instanceof Element ? e.target.closest('.test-hanzi') : null;
             if (!hanzi) return;
             const popup = hanzi.querySelector('.test-popup');
             if (!popup) return;
@@ -408,7 +408,7 @@
         }, true);
 
         document.addEventListener('mouseleave', (e) => {
-            const hanzi = e.target.closest('.test-hanzi');
+            const hanzi = e.target instanceof Element ? e.target.closest('.test-hanzi') : null;
             if (!hanzi) return;
             const popup = hanzi.querySelector('.test-popup');
             if (!popup) return;
