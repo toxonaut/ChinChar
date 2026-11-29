@@ -443,6 +443,20 @@ def index():
     """Render the main page"""
     return render_template('index.html')
 
+@app.route('/characters')
+@login_required
+def all_characters():
+    """Show the full learning order with this user's familiarity ratings."""
+    rows = db.session.query(Character, UserProgress.familiarity).outerjoin(
+        UserProgress,
+        (UserProgress.character_id == Character.id) &
+        (UserProgress.user_id == current_user.id)
+    ).order_by(Character.rank.asc(), Character.id.asc()).all()
+    data = [dict(number=index, hanzi=character.hanzi, pinyin=character.pinyin,
+                 meaning=character.meaning, rank=character.rank, familiarity=familiarity)
+            for index, (character, familiarity) in enumerate(rows, 1)]
+    return render_template('all_characters.html', characters=rows, character_data=data)
+
 @app.route('/known')
 @login_required
 def known_characters():

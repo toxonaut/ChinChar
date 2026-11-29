@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Characters - Character Master</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/characters.css') }}">
+    <script src="{{ url_for('static', filename='js/characters.js') }}" defer></script>
+</head>
+<body>
+    <div class="container character-browser">
+        <header>
+            <a href="{{ url_for('index') }}" class="back-link">← Back to Flashcards</a>
+            <h1>All Characters</h1>
+            <p>Your learning order, from most common to rarest.</p>
+            <p class="ranking-note">Frequency is a guide to learning order, not a measure of character complexity.</p>
+        </header>
+        <main>
+            <div class="browser-controls">
+                <label for="character-search">Find a character, pinyin, or meaning</label>
+                <input id="character-search" type="search" placeholder="e.g. 我, wo3, or person" autocomplete="off">
+                <label for="status-filter">Learning status</label>
+                <select id="status-filter">
+                    <option value="all">All statuses</option>
+                    <option value="known">Known</option>
+                    <option value="unsure">Unsure</option>
+                    <option value="unknown">Don't Know</option>
+                    <option value="unreviewed">Not Reviewed</option>
+                </select>
+            </div>
+            <div class="status-legend" aria-label="Color legend">
+                <span class="known">● Known</span>
+                <span class="unsure">● Unsure</span>
+                <span class="unknown">● Don't Know</span>
+                <span class="unreviewed">● Not Reviewed</span>
+            </div>
+            <p id="result-count" role="status" aria-live="polite">{{ characters|length }} characters · numbered in learning order</p>
+            <nav class="list-pagination" aria-label="Character list pages">
+                <button id="previous-page" type="button" disabled>← Previous</button>
+                <span id="page-label">Page 1</span>
+                <button id="next-page" type="button">Next →</button>
+            </nav>
+            <noscript>Enable JavaScript to browse beyond the first 200 characters and use filters.</noscript>
+            <script id="character-data" type="application/json">{{ character_data|tojson }}</script>
+            <div class="character-grid" id="character-grid">
+                {% for character, familiarity in characters[:200] %}
+                {% set status = 'known' if familiarity == 2 else 'unsure' if familiarity == 1 else 'unknown' if familiarity == 0 else 'unreviewed' %}
+                {% set status_label = 'Known' if familiarity == 2 else 'Unsure' if familiarity == 1 else "Don't Know" if familiarity == 0 else 'Not Reviewed' %}
+                <article class="character-tile {{ status }}" data-status="{{ status }}">
+                    <span class="order-number">#{{ loop.index }}</span>
+                    <span class="tile-hanzi" lang="zh">{{ character.hanzi }}</span>
+                    <span class="tile-pinyin">{{ character.pinyin }}</span>
+                    <span class="tile-status">{{ status_label }}</span>
+                    <details>
+                        <summary>Meaning</summary>
+                        <p>{{ character.meaning or 'No definition available.' }}</p>
+                        <p class="frequency-rank">Frequency rank: {{ character.rank }}</p>
+                    </details>
+                </article>
+                {% endfor %}
+            </div>
+            <p id="empty-results" hidden>No characters match your search.</p>
+        </main>
+    </div>
+</body>
+</html>
